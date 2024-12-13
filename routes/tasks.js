@@ -11,6 +11,7 @@ const {
   createTask,
   deleteTask,
   updateTask,
+  getSingleTask,
 } = require("../controllers/tasks");
 
 router
@@ -19,5 +20,7 @@ router
   .post(validation(createTaskSchema), createTask)
   .delete(deleteTask)
   .put(validation(updateTaskSchema), updateTask);
+
+router.route("/:task_id").get(getSingleTask);
 
 module.exports = router;

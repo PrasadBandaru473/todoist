@@ -1,12 +1,44 @@
-CREATE todoist_database
+CREATE todoist_database;
 
 CREATE TABLE Tasks (
-    task_id SERIAL PRIMARY KEY,
+    task_id  SERIAL PRIMARY KEY,
     content TEXT,
     description TEXT,
     due_date DATE,
     is_completed BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    project_id INTEGER,
+    FOREIGN KEY project_id REFERENCES Projects(project_id) ON DELETE CASCADE
+);
+
+CREATE TABLE Project (
+    project_id  SERIAL PRIMARY KEY,
+    name TEXT,
+    color TEXT,
+    is_favorite BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER,
+    CONSTRAINT fk_user FOREIGN KEY user_id REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE Users (
+    user_id INTEGER SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE comments (
+    comment_id  SERIAL PRIMARY KEY,
+    content TEXT NOT NULL,
+    posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    task_id INTEGER,
+    project_id INTEGER,
+    CONSTRAINT fk_task FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE,
+    CONSTRAINT fk_project FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE CASCADE,
+    CONSTRAINT check_comment_reference CHECK (
+        (task_id IS NOT NULL AND project_id IS NULL) OR
+        (task_id IS NULL AND project_id IS NOT NULL)
+    )
 );
 
 
