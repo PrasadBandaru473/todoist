@@ -4,7 +4,7 @@ const validation = require("../middleware/validationMiddleware");
 const {
   createUserSchema,
   updateUserSchema,
-} = require("../validation/taskValidation");
+} = require("../validation/userValidation");
 
 const {
   getAllUsers,

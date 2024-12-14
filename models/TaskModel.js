@@ -36,6 +36,7 @@ const Task = {
       "SELECT * FROM tasks WHERE task_id = $1",
       [Number(task_id)]
     );
+    console.log(queryResult);
     return queryResult.rows;
   },
 

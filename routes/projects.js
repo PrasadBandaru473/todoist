@@ -4,7 +4,7 @@ const validation = require("../middleware/validationMiddleware");
 const {
   createProjectSchema,
   updateProjectSchema,
-} = require("../validation/taskValidation");
+} = require("../validation/projectValidation");
 
 const {
   getAllProjects,

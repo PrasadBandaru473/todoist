@@ -1,12 +1,15 @@
 const { connectToDataBase } = require("./models/db");
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const auth = require("./routes/auth");
 const tasks = require("./routes/tasks");
 const projects = require("./routes/projects");
 const users = require("./routes/users");
 const comments = require("./routes/comments");
 const errorHandlerMiddleware = require("./middleware/errorHandler");
 const notFound = require("./middleware/notFound");
+const authenticate = require("./middleware/authenticate");
 const app = express();
 process.on("uncaughtException", (error) => {
   console.error(
@@ -18,10 +21,12 @@ process.on("unhandledRejection", (reason, promise) => {
 });
 app.use(cors());
 app.use(express.json());
-app.use("/api/tasks", tasks);
-app.use("/api/projects", projects);
-app.use("/api/users", users);
-app.use("/api/comments", comments);
+app.use(express.urlencoded({ extended: false }));
+app.use("/api/auth", auth);
+app.use("/api/users", authenticate, users);
+app.use("/api/projects", authenticate, projects);
+app.use("/api/tasks", authenticate, tasks);
+app.use("/api/comments", authenticate, comments);
 app.use(notFound);
 app.use(errorHandlerMiddleware);
 

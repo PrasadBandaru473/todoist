@@ -4,7 +4,7 @@ const validation = require("../middleware/validationMiddleware");
 const {
   createCommentSchema,
   updateCommentSchema,
-} = require("../validation/taskValidation");
+} = require("../validation/commentValidation");
 
 const {
   getAllComments,
