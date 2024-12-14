@@ -1,7 +1,6 @@
 const { pool } = require("./db");
 const { parseDateString } = require("../helper");
-const { createCustomError } = require("../errors/custom-error");
-const Models = {
+const Task = {
   findAllTasks: async (query) => {
     const projectId = query.project_id ? Number(query.project_id) : null;
     const formattedCreatedAt = query.created_at
@@ -31,6 +30,7 @@ const Models = {
     );
     return queryResult.rows;
   },
+
   findTaskById: async (task_id) => {
     const queryResult = await pool.query(
       "SELECT * FROM tasks WHERE task_id = $1",
@@ -38,6 +38,7 @@ const Models = {
     );
     return queryResult.rows;
   },
+
   createTask: async (body) => {
     const { content, description, due_date } = body;
     const formattedDate = parseDateString(`${due_date}T18:30:00Z`);
@@ -49,41 +50,29 @@ const Models = {
     return queryResult.rows;
   },
 
-  delete: async (body) => {
-    const { task_id } = body;
-    if (!task_id) {
-      return next(createCustomError("Task id is required", 400));
-    }
+  delete: async (task_id) => {
     const queryResult = await pool.query(
       "DELETE FROM tasks WHERE task_id = $1 RETURNING *;",
       [task_id]
     );
-    if (task.length === 0) {
-      return next(
-        createCustomError(`Task with id ${req.task_id} is not found`, 404)
-      );
-    }
     return queryResult.rows;
   },
 
-  update: async (body, next) => {
+  update: async (body) => {
     const { task_id, ...fieldsToUpdate } = body;
-    if (!task_id) {
-      return next(createCustomError("Task id is required", 400));
-    }
     const setColumns = [];
     const queryParams = [];
     let index = 1;
-
+    const restrictedValues = ["task_id", "project_id", "created_at"];
     for (const [key, value] of Object.entries(fieldsToUpdate)) {
-      if (value !== undefined) {
+      if (value !== undefined && !restrictedValues.includes(key)) {
         setColumns.push(`${key} = $${index}`);
         queryParams.push(value);
         index++;
       }
     }
-    if (setColumns.length == 0) {
-      return next(createCustomError("No fields to update", 400));
+    if (setColumns.length === 0) {
+      return;
     }
     queryParams.push(Number(task_id));
 
@@ -95,13 +84,8 @@ const Models = {
     `;
 
     const queryResult = await pool.query(queryText, queryParams);
-    if (queryResult.rowCount === 0) {
-      return next(
-        createCustomError(`Task with id ${task_id} is not found`, 404)
-      );
-    }
     return queryResult.rows;
   },
 };
 
-module.exports = Models;
+module.exports = Task;
