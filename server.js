@@ -9,7 +9,10 @@ const users = require("./routes/users");
 const comments = require("./routes/comments");
 const errorHandlerMiddleware = require("./middleware/errorHandler");
 const notFound = require("./middleware/notFound");
-const authenticate = require("./middleware/authenticate");
+const {
+  authenticateUser,
+  authenticateAdmin,
+} = require("./middleware/authenticate");
 const app = express();
 process.on("uncaughtException", (error) => {
   console.error(
@@ -23,10 +26,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use("/api/auth", auth);
-app.use("/api/users", authenticate, users);
-app.use("/api/projects", authenticate, projects);
-app.use("/api/tasks", authenticate, tasks);
-app.use("/api/comments", authenticate, comments);
+app.use("/api/users", authenticateAdmin, users);
+app.use("/api/projects", authenticateUser, projects);
+app.use("/api/tasks", authenticateUser, tasks);
+app.use("/api/comments", authenticateUser, comments);
 app.use(notFound);
 app.use(errorHandlerMiddleware);
 

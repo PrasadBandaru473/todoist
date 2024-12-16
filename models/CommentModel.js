@@ -1,48 +1,49 @@
 const { pool } = require("./db");
 const Comment = {
-  findAllComments: async () => {
+  findAllComments: async (userId) => {
     const queryResult = await pool.query(
-      "SELECT comment_id,content,posted_at FROM comments"
+      "SELECT comment_id,content,posted_at FROM comments WHERE user_id = $1",
+      [userId]
     );
     return queryResult.rows;
   },
 
-  findCommentById: async (comment_id) => {
+  findCommentById: async (userId, comment_id) => {
     const queryResult = await pool.query(
-      "SELECT * FROM comments WHERE comment_id = $1",
-      [Number(comment_id)]
+      "SELECT * FROM comments WHERE comment_id = $1 WHERE user_id = $2",
+      [Number(comment_id), userId]
     );
     return queryResult.rows;
   },
 
-  createComment: async (body) => {
+  createComment: async (userId, body) => {
     const { content, task_id, project_id } = body;
     const parentId = task_id ? task_id : project_id;
     const parentType = task_id ? "task_id" : "project_id";
     const queryResult = await pool.query(
-      `INSERT INTO comments (content,${parentType}) VALUES ($1,$2) RETURNING *`,
-      [content, parentId]
+      `INSERT INTO comments (content,${parentType},user_id) VALUES ($1,$2,$3) RETURNING *`,
+      [content, parentId, userId]
     );
     return queryResult.rows;
   },
 
-  delete: async (comment_id) => {
+  delete: async (userId, comment_id) => {
     const queryResult = await pool.query(
-      "DELETE FROM comments WHERE comment_id = $1 RETURNING *",
-      [Number(comment_id)]
+      "DELETE FROM comments WHERE comment_id = $1 AND user_id = $2 RETURNING *",
+      [Number(comment_id), userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
-  update: async (body) => {
+  update: async (userId, body) => {
     const { comment_id, content } = body;
     if (!content) {
       return;
     }
 
     const queryResult = await pool.query(
-      "UPDATE comments SET content = $1 WHERE comment_id = $2 RETURNING *;",
-      [content, comment_id]
+      "UPDATE comments SET content = $1 WHERE comment_id = $2 AND user_id = $3 RETURNING *;",
+      [content, comment_id,userId]
     );
     return queryResult.rows;
   },

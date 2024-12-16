@@ -1,7 +1,7 @@
 const { pool } = require("./db");
 const { parseDateString } = require("../helper");
 const Task = {
-  findAllTasks: async (query) => {
+  findAllTasks: async (user_id, query) => {
     const projectId = query.project_id ? Number(query.project_id) : null;
     const formattedCreatedAt = query.created_at
       ? new Date(query.created_at)
@@ -18,6 +18,7 @@ const Task = {
       formattedCreatedAt,
       isCompleted,
       formattedDueDate,
+      user_id,
     ];
 
     const queryResult = await pool.query(
@@ -25,41 +26,42 @@ const Task = {
      WHERE ($1::INT IS NULL OR project_id = $1) AND
            ($2::DATE IS NULL OR created_at::DATE = $2) AND
            ($3::BOOLEAN IS NULL OR is_completed = $3) AND
-           ($4::DATE IS NULL OR due_date::DATE = $4::DATE);`,
+           ($4::DATE IS NULL OR due_date::DATE = $4::DATE) AND
+           user_id = $5;`,
       values
     );
     return queryResult.rows;
   },
 
-  findTaskById: async (task_id) => {
+  findTaskById: async (user_id, task_id) => {
     const queryResult = await pool.query(
-      "SELECT * FROM tasks WHERE task_id = $1",
-      [Number(task_id)]
+      "SELECT * FROM tasks WHERE task_id = $1 AND user_id = $2",
+      [Number(task_id), user_id]
     );
-    console.log(queryResult);
     return queryResult.rows;
   },
 
-  createTask: async (body) => {
-    const { content, description, due_date } = body;
+  createTask: async (user, body) => {
+    const { content, description, due_date, project_id } = body;
+    const projectId = project_id ? project_id : user.defaultProjectId;
     const formattedDate = parseDateString(`${due_date}T18:30:00Z`);
     const queryResult = await pool.query(
-      `INSERT INTO tasks (content, description, due_date)
-      VALUES ($1,$2,TO_DATE($3, 'YYYY-MM-DD')) RETURNING *;`,
-      [content, description, formattedDate]
+      `INSERT INTO tasks (content, description, due_date,project_id,user_id)
+      VALUES ($1,$2,TO_DATE($3, 'YYYY-MM-DD'),$4,$5) RETURNING *;`,
+      [content, description, formattedDate, projectId, user.userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
-  delete: async (task_id) => {
+  delete: async (user_id, task_id) => {
     const queryResult = await pool.query(
-      "DELETE FROM tasks WHERE task_id = $1 RETURNING *;",
-      [task_id]
+      "DELETE FROM tasks WHERE task_id = $1 AND user_id = $2 RETURNING *;",
+      [task_id, user_id]
     );
     return queryResult.rows;
   },
 
-  update: async (body) => {
+  update: async (user_id, body) => {
     const { task_id, ...fieldsToUpdate } = body;
     const setColumns = [];
     const queryParams = [];
@@ -76,11 +78,13 @@ const Task = {
       return;
     }
     queryParams.push(Number(task_id));
-
+    queryParams.push(user_id);
+    index++;
     const queryText = `
       UPDATE tasks
       SET ${setColumns.join(", ")}
-      WHERE task_id = $${index}
+      WHERE task_id = $${index - 1}
+      AND user_id = $${index}
       RETURNING *;
     `;
 

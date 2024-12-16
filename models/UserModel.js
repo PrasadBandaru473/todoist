@@ -32,7 +32,7 @@ const User = {
     return queryResult.rows;
   },
 
-  update: async (body, next) => {
+  update: async (body) => {
     const { user_id, ...fieldsToUpdate } = body;
     const setColumns = [];
     const queryParams = [];

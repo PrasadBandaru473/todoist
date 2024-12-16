@@ -1,38 +1,39 @@
 const { pool } = require("./db");
 const Project = {
-  findAllProjects: async () => {
+  findAllProjects: async (userId) => {
     const queryResult = await pool.query(
-      "SELECT project_id,name,color,is_favorite,created_at,user_id FROM projects"
+      "SELECT project_id,name,color,is_favorite,created_at FROM projects WHERE user_id = $1",
+      [userId]
     );
     return queryResult.rows;
   },
 
-  findProjectById: async (project_id) => {
+  findProjectById: async (userId, project_id) => {
     const queryResult = await pool.query(
-      "SELECT * FROM projects WHERE project_id = $1",
-      [Number(project_id)]
+      "SELECT * FROM projects WHERE project_id = $1 AND user_id = $2",
+      [Number(project_id), userId]
     );
     return queryResult.rows;
   },
 
-  createProject: async (body) => {
+  createProject: async (userId, body) => {
     const { name, color, is_favorite = false } = body;
     const queryResult = await pool.query(
-      "INSERT INTO projects (name,color,is_favorite) VALUES ($1,$2,$3) RETURNING *",
-      [name, color, is_favorite]
+      "INSERT INTO projects (name,color,is_favorite,user_id) VALUES ($1,$2,$3,$4) RETURNING *",
+      [name, color, is_favorite, userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
-  delete: async (project_id) => {
+  delete: async (userId, project_id) => {
     const queryResult = await pool.query(
-      "DELETE FROM projects WHERE project_id = $1 RETURNING *",
-      [Number(project_id)]
+      "DELETE FROM projects WHERE project_id = $1 AND user_id = $2 RETURNING *",
+      [Number(project_id), userId]
     );
     return queryResult.rows;
   },
 
-  update: async (body) => {
+  update: async (userId, body) => {
     const { project_id, ...fieldsToUpdate } = body;
     const restrictedValues = ["user_id", "created_at"];
     const setColumns = [];
@@ -50,11 +51,12 @@ const Project = {
       return;
     }
     queryParams.push(Number(project_id));
-
+    queryParams.push(userId);
+    index += 1;
     const queryText = `
       UPDATE projects
       SET ${setColumns.join(", ")}
-      WHERE project_id = $${index}
+      WHERE project_id = $${index - 1} AND user_id = $${index}
       RETURNING *;
     `;
 
