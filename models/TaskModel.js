@@ -32,7 +32,7 @@ const Task = {
            user_id = $5;`,
       values
     );
-    return queryResult.rows[0];
+    return queryResult.rows;
   },
 
   findTaskById: async (user_id, task_id) => {
@@ -50,7 +50,7 @@ const Task = {
 
     if (project_id) {
       const project = await Project.findProjectById(user.userId, project_id);
-      if (project.project_id) {
+      if (project) {
         values.push(project_id);
       } else {
         throw createCustomError("Project does not exist", 404);
@@ -63,7 +63,7 @@ const Task = {
     let parent_task_placeHolder = "";
     if (parent_task_id) {
       const parent_task = await Task.findTaskById(user.userId, parent_task_id);
-      if (parent_task.task_id) {
+      if (parent_task) {
         parent_task_key = ",parent_task_id";
         parent_task_placeHolder = ",$6";
         values.push(parent_task_id);

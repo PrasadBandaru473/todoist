@@ -8,7 +8,7 @@ const getAllComments = asyncWrapper(async (req, res) => {
 
 const getSingleComment = asyncWrapper(async (req, res, next) => {
   const { comment_id } = req.params;
-  const comment = await Comment.findCommentById(req.user.userId,comment_id);
+  const comment = await Comment.findCommentById(req.user.userId, comment_id);
   if (comment.length === 0) {
     return next(
       createCustomError(`Comment with id ${comment_id} not found`, 404)
@@ -18,7 +18,7 @@ const getSingleComment = asyncWrapper(async (req, res, next) => {
 });
 
 const createComment = asyncWrapper(async (req, res) => {
-  const comment = await Comment.createComment(req.user.userId,req.body);
+  const comment = await Comment.createComment(req.user.userId, req.body);
   return res.status(200).json({ status: "Success", data: comment });
 });
 
@@ -27,8 +27,8 @@ const deleteComment = asyncWrapper(async (req, res, next) => {
   if (!comment_id) {
     return next(createCustomError("Id is required", 400));
   }
-  const comment = await Comment.delete(req.user.userId,comment_id);
-  if (comment.length === 1) {
+  const comment = await Comment.delete(req.user.userId, comment_id);
+  if (comment) {
     return res.status(200).json({ status: "Success", data: comment });
   } else {
     return next(
@@ -41,7 +41,7 @@ const updateComment = asyncWrapper(async (req, res, next) => {
   if (!req.body.comment_id) {
     return next(createCustomError("Task id is required", 400));
   }
-  const comment = await Comment.update(req.user.userId,req.body);
+  const comment = await Comment.update(req.user.userId, req.body);
   if (!comment) {
     return next(createCustomError("No fields to update", 400));
   }
@@ -50,7 +50,7 @@ const updateComment = asyncWrapper(async (req, res, next) => {
       createCustomError(`Task with id ${req.body.comment_id} is not found`, 404)
     );
   }
-  return res.status(200).json({ status: "Success", data: comment });
+  return res.status(200).json({ status: "Success", data: comment[0] });
 });
 
 module.exports = {

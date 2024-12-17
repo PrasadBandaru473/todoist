@@ -10,7 +10,7 @@ const getAllProjects = asyncWrapper(async (req, res) => {
 const getSingleProject = asyncWrapper(async (req, res, next) => {
   const { project_id } = req.params;
   const project = await Project.findProjectById(req.user.userId, project_id);
-  if (project.length === 0) {
+  if (!project) {
     return next(
       createCustomError(`Project with id ${project_id} not found`, 404)
     );
@@ -29,7 +29,7 @@ const deleteProject = asyncWrapper(async (req, res, next) => {
     return next(createCustomError("Id is required", 400));
   }
   const project = await Project.delete(req.user.userId, project_id);
-  if (project.length === 1) {
+  if (project) {
     return res.status(200).json({ status: "Success", data: project });
   } else {
     return next(

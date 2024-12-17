@@ -13,7 +13,7 @@ const getAllTasks = asyncWrapper(async (req, res, next) => {
 const getSingleTask = asyncWrapper(async (req, res, next) => {
   const { task_id } = req.params;
   const task = await Task.findTaskById(req.user.userId, task_id);
-  if (task.length === 0) {
+  if (!task) {
     return next(createCustomError(`Task with id ${task_id} not found`, 404));
   }
   res.status(200).json({ status: "Success", data: task });
@@ -25,12 +25,12 @@ const createTask = asyncWrapper(async (req, res, next) => {
 });
 
 const deleteTask = asyncWrapper(async (req, res, next) => {
-  const { task_id } = body;
+  const { task_id } = req.body;
   if (!task_id) {
     return next(createCustomError("Task id is required", 400));
   }
   const task = await Task.delete(req.user.userId, task_id);
-  if (task.length === 0) {
+  if (!task) {
     return next(
       createCustomError(`Task with id ${req.task_id} is not found`, 404)
     );
@@ -46,7 +46,7 @@ const updateTask = asyncWrapper(async (req, res, next) => {
   if (!task) {
     return next(createCustomError("No fields to update", 400));
   }
-  if (task.length === 0) {
+  if (!task) {
     return next(
       createCustomError(`Task with id ${req.body.task_id} is not found`, 404)
     );
