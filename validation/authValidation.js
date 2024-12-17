@@ -1,17 +1,23 @@
-const { body } = require("express-validator");
+const yup = require("yup");
 
-const registerValidationRules = [
-  body("email").isEmail().withMessage("Please provide a valid email"),
-  body("password")
-    .isLength({ min: 6 })
-    .withMessage("Password must be at least 6 characters long"),
-  body("username").notEmpty().withMessage("Username is required"),
-];
+const registerSchema = yup.object().shape({
+  email: yup
+    .string()
+    .email("Please provide a valid email")
+    .required("Email is required"),
+  password: yup
+    .string()
+    .min(6, "Password must be at least 6 characters long")
+    .required("Password is required"),
+  name: yup.string().required("Username is required"),
+});
 
-// Validation rules for login
-const loginValidationRules = [
-  body("email").isEmail().withMessage("Please provide a valid email"),
-  body("password").notEmpty().withMessage("Password is required"),
-];
+const loginSchema = yup.object().shape({
+  email: yup
+    .string()
+    .email("Please provide a valid email")
+    .required("Email is required"),
+  password: yup.string().required("Password is required"),
+});
 
-module.exports = { registerValidationRules, loginValidationRules };
+module.exports = { registerSchema, loginSchema };

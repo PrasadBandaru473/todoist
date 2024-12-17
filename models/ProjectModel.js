@@ -5,7 +5,7 @@ const Project = {
       "SELECT project_id,name,color,is_favorite,created_at FROM projects WHERE user_id = $1",
       [userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   findProjectById: async (userId, project_id) => {
@@ -13,7 +13,7 @@ const Project = {
       "SELECT * FROM projects WHERE project_id = $1 AND user_id = $2",
       [Number(project_id), userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   createProject: async (userId, body) => {
@@ -30,7 +30,7 @@ const Project = {
       "DELETE FROM projects WHERE project_id = $1 AND user_id = $2 RETURNING *",
       [Number(project_id), userId]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   update: async (userId, body) => {
@@ -61,7 +61,7 @@ const Project = {
     `;
 
     const queryResult = await pool.query(queryText, queryParams);
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 };
 

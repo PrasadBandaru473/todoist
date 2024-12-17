@@ -1,26 +1,25 @@
+const {
+  authenticateUser,
+  authenticateAdmin,
+} = require("./middleware/authenticate");
 const { connectToDataBase } = require("./models/db");
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const errorHandlerMiddleware = require("./middleware/errorHandler");
+const notFound = require("./middleware/notFound");
 const auth = require("./routes/auth");
 const tasks = require("./routes/tasks");
 const projects = require("./routes/projects");
 const users = require("./routes/users");
 const comments = require("./routes/comments");
-const errorHandlerMiddleware = require("./middleware/errorHandler");
-const notFound = require("./middleware/notFound");
-const {
-  authenticateUser,
-  authenticateAdmin,
-} = require("./middleware/authenticate");
+const logger = require("./logger");
 const app = express();
 process.on("uncaughtException", (error) => {
-  console.error(
-    `Caught exception: ${error.message}\nException origin: ${error.stack}`
-  );
+  logger.error(`Uncaught Exception: ${error.message}`, { stack: error.stack });
 });
 process.on("unhandledRejection", (reason, promise) => {
-  console.error("Unhandled Rejection:", reason);
+  logger.error("Unhandled Rejection:", { reason });
 });
 app.use(cors());
 app.use(express.json());
@@ -38,8 +37,8 @@ const PORT = process.env.PORT || 5000;
 (async () => {
   try {
     await connectToDataBase();
-    app.listen(5000, () => console.log(`Server is listening on ${PORT}`));
+    app.listen(5000, () => logger.info(`Server is listening on ${PORT}`));
   } catch (error) {
-    console.log(error);
+    logger.error(error);
   }
 })();

@@ -19,7 +19,7 @@ const getSingleTask = asyncWrapper(async (req, res, next) => {
   res.status(200).json({ status: "Success", data: task });
 });
 
-const createTask = asyncWrapper(async (req, res) => {
+const createTask = asyncWrapper(async (req, res, next) => {
   const task = await Task.createTask(req.user, req.body);
   return res.status(200).json({ status: "Success", data: task });
 });

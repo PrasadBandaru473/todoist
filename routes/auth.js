@@ -1,10 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const { register, login } = require("../controllers/auth");
-const {
-  loginValidationRules,
-  registerValidationRules,
-} = require("../validation/authValidation");
-router.route("/register").post(registerValidationRules, register);
-router.route("/login").post(loginValidationRules, login);
+const { registerSchema, loginSchema } = require("../validation/authValidation");
+const validation = require("../middleware/validationMiddleware");
+router.route("/register").post(validation(registerSchema), register);
+router.route("/login").post(validation(loginSchema), login);
 module.exports = router;

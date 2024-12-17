@@ -17,7 +17,7 @@ const getSingleUser = asyncWrapper(async (req, res, next) => {
 });
 
 const createUser = asyncWrapper(async (req, res) => {
-  const user = await User.createUser(req.body);
+  const user = await User.create(req.body);
   return res.status(200).json({ status: "Success", data: user });
 });
 

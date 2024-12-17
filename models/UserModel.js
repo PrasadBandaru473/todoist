@@ -4,7 +4,7 @@ const User = {
     const queryResult = await pool.query(
       "SELECT user_id,name,email FROM users"
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   findUserById: async (user_id) => {
@@ -12,16 +12,16 @@ const User = {
       "SELECT * FROM users WHERE user_id = $1",
       [Number(user_id)]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
-  createUser: async (body) => {
-    const { name, email } = body;
+  create: async (body) => {
+    const { name, email, role = "user" } = body;
     const queryResult = await pool.query(
-      "INSERT INTO users (name,email) VALUES ($1,$2) RETURNING *",
-      [name, email]
+      "INSERT INTO users (name,email,role) VALUES ($1,$2,$3) RETURNING *",
+      [name, email, role]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   delete: async (user_id) => {
@@ -29,7 +29,7 @@ const User = {
       "DELETE FROM users WHERE user_id = $1 RETURNING *",
       [Number(user_id)]
     );
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 
   update: async (body) => {
@@ -58,7 +58,7 @@ const User = {
     `;
 
     const queryResult = await pool.query(queryText, queryParams);
-    return queryResult.rows;
+    return queryResult.rows[0];
   },
 };
 

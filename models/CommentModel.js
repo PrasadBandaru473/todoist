@@ -1,4 +1,6 @@
 const { pool } = require("./db");
+const Project = require("./ProjectModel");
+const Task = require("./TaskModel");
 const Comment = {
   findAllComments: async (userId) => {
     const queryResult = await pool.query(
@@ -20,6 +22,12 @@ const Comment = {
     const { content, task_id, project_id } = body;
     const parentId = task_id ? task_id : project_id;
     const parentType = task_id ? "task_id" : "project_id";
+    const parent = "task_id"
+      ? await Task.findTaskById(user.userId, parentId)
+      : Project.findProjectById(user.userId, parentId);
+    if (!parent.task_id && !parent.project_id) {
+      throw createCustomError("Parent does not exist", 404);
+    }
     const queryResult = await pool.query(
       `INSERT INTO comments (content,${parentType},user_id) VALUES ($1,$2,$3) RETURNING *`,
       [content, parentId, userId]
@@ -43,7 +51,7 @@ const Comment = {
 
     const queryResult = await pool.query(
       "UPDATE comments SET content = $1 WHERE comment_id = $2 AND user_id = $3 RETURNING *;",
-      [content, comment_id,userId]
+      [content, comment_id, userId]
     );
     return queryResult.rows;
   },
