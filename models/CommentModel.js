@@ -1,3 +1,4 @@
+const { createCustomError } = require("../errors/custom-error");
 const { pool } = require("./db");
 const Project = require("./ProjectModel");
 const Task = require("./TaskModel");
@@ -12,7 +13,7 @@ const Comment = {
 
   findCommentById: async (userId, comment_id) => {
     const queryResult = await pool.query(
-      "SELECT * FROM comments WHERE comment_id = $1 WHERE user_id = $2",
+      "SELECT * FROM comments WHERE comment_id = $1 AND user_id = $2",
       [Number(comment_id), userId]
     );
     return queryResult.rows;
@@ -20,12 +21,14 @@ const Comment = {
 
   createComment: async (userId, body) => {
     const { content, task_id, project_id } = body;
-    const parentId = task_id ? task_id : project_id;
+    const parentId = task_id || project_id;
     const parentType = task_id ? "task_id" : "project_id";
     const parent = "task_id"
-      ? await Task.findTaskById(user.userId, parentId)
-      : Project.findProjectById(user.userId, parentId);
-    if (!parent.task_id && !parent.project_id) {
+      ? await Task.findTaskById(userId, parentId)
+      : project_id
+      ? Project.findProjectById(userId, parentId)
+      : null;
+    if (!parent) {
       throw createCustomError("Parent does not exist", 404);
     }
     const queryResult = await pool.query(
