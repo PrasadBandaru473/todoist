@@ -5,7 +5,7 @@ const Project = {
       "SELECT project_id,name,color,is_favorite,created_at FROM projects WHERE user_id = $1",
       [userId]
     );
-    return queryResult.rows[0];
+    return queryResult.rows;
   },
 
   findProjectById: async (userId, project_id) => {
@@ -48,7 +48,7 @@ const Project = {
       }
     }
     if (setColumns.length == 0) {
-      return;
+      return null;
     }
     queryParams.push(Number(project_id));
     queryParams.push(userId);

@@ -4,7 +4,7 @@ const User = {
     const queryResult = await pool.query(
       "SELECT user_id,name,email FROM users"
     );
-    return queryResult.rows[0];
+    return queryResult.rows;
   },
 
   findUserById: async (user_id) => {

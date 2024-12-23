@@ -23,12 +23,9 @@ const Comment = {
     const { content, task_id, project_id } = body;
     const parentId = task_id || project_id;
     const parentType = task_id ? "task_id" : "project_id";
-    const parent = "task_id"
-      ? await Task.findTaskById(userId, parentId)
-      : project_id
-      ? Project.findProjectById(userId, parentId)
-      : null;
-    if (!parent) {
+    const parentTask = await Task.findTaskById(userId, parentId);
+    const parentProject = await Project.findProjectById(userId, parentId);
+    if (!parentTask && !parentProject) {
       throw createCustomError("Parent does not exist", 404);
     }
     const queryResult = await pool.query(

@@ -1,7 +1,16 @@
+const { createCustomError } = require("../errors/custom-error");
 const { pool } = require("../models/db");
 
 const Auth = {
   CreateUser: async (name, email, hashedPassword) => {
+    const existingUser = await pool.query(
+      "SELECT user_id FROM users WHERE email = $1",
+      [email]
+    );
+
+    if (existingUser.rows.length > 0) {
+      throw createCustomError("Email already exists", 409);
+    }
     const queryResult = await pool.query(
       "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING user_id",
       [name, email, hashedPassword]

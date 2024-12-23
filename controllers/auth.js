@@ -21,7 +21,7 @@ const register = asyncWrapper(async (req, res) => {
   });
 });
 
-const login = asyncWrapper(async (req, res) => {
+const login = asyncWrapper(async (req, res, next) => {
   const { email, password } = req.body;
   const user = await Auth.GetUser(email);
   if (!user) {

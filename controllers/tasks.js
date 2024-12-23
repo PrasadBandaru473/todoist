@@ -31,9 +31,7 @@ const deleteTask = asyncWrapper(async (req, res, next) => {
   }
   const task = await Task.delete(req.user.userId, task_id);
   if (!task) {
-    return next(
-      createCustomError(`Task with id ${req.task_id} is not found`, 404)
-    );
+    return next(createCustomError(`Task with id ${task_id} is not found`, 404));
   }
   return res.status(200).json({ status: "Success", data: task });
 });

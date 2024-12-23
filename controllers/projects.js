@@ -28,6 +28,11 @@ const deleteProject = asyncWrapper(async (req, res, next) => {
   if (!project_id) {
     return next(createCustomError("Id is required", 400));
   }
+  if (project_id === req.user.defaultProjectId) {
+    return next(
+      createCustomError("Forbidden: Cannot delete default project", 403)
+    );
+  }
   const project = await Project.delete(req.user.userId, project_id);
   if (project) {
     return res.status(200).json({ status: "Success", data: project });
@@ -40,15 +45,18 @@ const deleteProject = asyncWrapper(async (req, res, next) => {
 
 const updateProject = asyncWrapper(async (req, res, next) => {
   if (!req.body.project_id) {
-    return next(createCustomError("Task id is required", 400));
+    return next(createCustomError("Project id is required", 400));
   }
   const project = await Project.update(req.user.userId, req.body);
-  if (!project) {
+  if (project === null) {
     return next(createCustomError("No fields to update", 400));
   }
-  if (project.length === 0) {
+  if (!project || project.length === 0) {
     return next(
-      createCustomError(`Task with id ${req.body.project_id} is not found`, 404)
+      createCustomError(
+        `Project with id ${req.body.project_id} is not found`,
+        404
+      )
     );
   }
   return res.status(200).json({ status: "Success", data: project });
